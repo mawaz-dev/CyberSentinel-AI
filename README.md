@@ -1,6 +1,6 @@
 # CyberSentinel AI
 
-FYP-scale defensive security analytics platform. Patch 02 adds optional PostgreSQL event persistence to the typed API foundation. Patch 03 introduces scoped service bearer credentials. No trained AI or production monitoring is implemented yet.
+FYP-scale defensive security analytics platform. Patch 02 adds optional PostgreSQL event persistence to the typed API foundation. Patch 03 introduces scoped service bearer credentials. Patches 05–06 add statistical anomaly analysis and an offline synthetic ML benchmark. No production monitoring or deployed ML model is implemented.
 
 ## Quick start
 Python 3.11+ recommended.
@@ -55,4 +55,24 @@ Apply `backend/migrations/003_login_analysis_index.sql` using the same psql comm
 
 The statistical model estimates a Laplace-smoothed historical failure rate by actor (or pools the baseline for actors with fewer than ten historical logins). It flags a sufficiently large failure burst using a binomial upper-tail statistic with correction for the number of evaluated actors. Findings report observations, expected failures and baseline source. At least ten historical login events and three recent logins per evaluated actor are required. A result with no findings is not a guarantee of safety.
 
-This is an explainable statistical baseline, not a production attack classifier or an Isolation Forest. Login events are ordered by ingestion ID, not event time; non-login actions and IP/device context are not modeled. Binomial independence and stationarity assumptions can fail. Evaluation on labeled, authorized or synthetic datasets remains a future milestone.
+This is an explainable statistical baseline, not a production attack classifier or an Isolation Forest. Login events are ordered by ingestion ID, not event time; non-login actions and IP/device context are not modeled. Binomial independence and stationarity assumptions can fail. Patch 06 evaluates this baseline on synthetic data, not real incident logs.
+
+
+## Offline ML research benchmark (Patch 06)
+
+From `backend/`:
+
+```sh
+pip install -r requirements-evaluation.txt
+python -m app.evaluation --seed 42
+python -m pytest -q
+```
+
+The benchmark fits a real scikit-learn Isolation Forest on routine synthetic login
+windows and calibrates its alert threshold on a separate routine cohort. Both
+methods are then evaluated on the same unseen routine, benign high-volume and
+injected failure-burst windows. The JSON report includes confusion counts,
+precision, recall, F1, false-positive rate and scenario-specific alerts.
+
+The optional evaluation dependencies are installed in CI; the API itself does not
+load or serve the model. See [evaluation protocol and example results](docs/evaluation.md).

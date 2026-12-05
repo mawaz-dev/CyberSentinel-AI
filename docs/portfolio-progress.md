@@ -5,7 +5,8 @@ Project 01/20: CyberSentinel-AI
 - Patch 02: PostgreSQL persistence, migration, local compose and tests (merged in PR #1).
 - Patch 03: scoped service bearer credentials, fail-closed configuration and authorization regression tests (merged in PR #2).
 - Patch 04: named service identities, revocation and transactional event access auditing (merged in PR #3).
-- Patch 05: explainable statistical login anomaly baseline and authenticated analytics endpoint.
-- Next: evaluate the baseline on controlled datasets and add an ML comparison.
+- Patch 05: explainable statistical login anomaly baseline and authenticated analytics endpoint (merged in PR #4).
+- Patch 06: offline synthetic evaluation of the statistical baseline versus Isolation Forest; separate training/calibration/test cohorts and metrics.
+- Next: offline phishing risk analysis and defensive event ingestion; additional independent evaluation remains planned.
 
-No trained model or production security capability is claimed.
+A model is fitted only in the offline benchmark. No deployed model, real-world detection efficacy or production security capability is claimed.

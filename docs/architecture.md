@@ -18,3 +18,25 @@ Named service identities are provisioned offline, hold exactly one role, and are
 
 ## Patch 05 statistical analysis
 Reader authorization -> bounded login query (older baseline and latest evaluation cohort are disjoint) -> smoothed per-actor or pooled failure rates -> corrected upper-tail test -> evidence-ranked findings. No raw secrets are read; successful sample access is audited. Findings are computed on demand, not persisted or used for automatic blocking. This statistical baseline supports later comparison with a separately evaluated ML model.
+
+
+## Patch 06 offline evaluation boundary
+
+```mermaid
+flowchart TD
+    H[Historical synthetic logins] --> F[History-based features]
+    T[Routine training windows] --> F
+    C[Routine calibration windows] --> F
+    E[Held-out labeled windows] --> F
+    F --> M[Isolation Forest fit and scoring]
+    H --> B[Statistical baseline]
+    E --> B
+    M --> R[Confusion counts and metrics]
+    B --> R
+```
+
+The feature transform uses historical login counts only; the estimator is fitted
+on training windows only and its threshold is derived from calibration windows
+only. Test labels are used exclusively for scoring metrics. Both methods receive
+the same test windows; the offline report is not an API response. No live event
+data, persisted model, credentials, network requests or remediation enter this path.
