@@ -34,3 +34,17 @@ POST /api/v1/events stores a validated event; GET /api/v1/events?limit=50 return
 
 ## Local access control (Patch 03)
 Generate two independent random tokens with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. Set SENTINEL_READER_TOKEN and SENTINEL_WRITER_TOKEN in the server environment before starting it. Never commit tokens. Send the reader token as Authorization: Bearer TOKEN for GET events, and the writer token for POST events. Missing or invalid credentials return 401, wrong scope 403, missing/weak/shared configuration 503. Health and nonpersistent validation remain public. This is service-level authorization, not user accounts or JWT; use TLS and add rate limits, identity management and auditing before deployment.
+
+## Named service identities and audit trail (Patch 04)
+Apply the second migration after the first, even on an existing database:
+
+```sh
+docker compose exec -T postgres psql -U sentinel -d sentinel -v ON_ERROR_STOP=1 < backend/migrations/002_identity_audit.sql
+cd backend
+python -m app.identity create analyst reader
+python -m app.identity create collector writer
+# Store the printed secrets securely; use as bearer tokens.
+python -m app.identity revoke collector
+```
+
+The operator CLI generates random credentials; PostgreSQL stores only SHA-256 digests. Legacy scoped environment credentials remain supported and must still be configured. Named identities can be revoked; a request already authorized may finish. Successful persisted event reads/writes record the server-derived identity and operation in the same transaction as the event query or change. Audit records exclude tokens and event payloads. Database administrators can review the audit table; it is not tamper-proof and does not record denied requests. No password login or JWT is implemented. This remains local research software.

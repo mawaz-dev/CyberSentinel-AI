@@ -12,3 +12,6 @@ Default local binding; no outbound scanning or automated remediation. Require au
 Compare transparent heuristics against Isolation Forest on authorized labeled or synthetic datasets. Separate training and test data by time; report precision, recall, F1, false-positive rate and latency. Do not claim real-world efficacy from synthetic data alone.
 
 Access control is fail-closed on missing or shared credentials. Service tokens are environment-managed; user identity, TLS termination, rate limiting and audit trails remain future work.
+
+## Patch 04 identity boundary
+Named service identities are provisioned offline, hold exactly one role, and are checked against stored token digests on every request. Revocation disables subsequent authorization. Existing environment credentials are retained for compatibility. A successful event read/write and its audit record share a database transaction, so an audit failure prevents the operation from succeeding. Audit data is not immutable against database administrators. Human accounts, rate limits, session management and rejected-request auditing remain out of scope.

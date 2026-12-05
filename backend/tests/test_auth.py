@@ -18,7 +18,7 @@ def test_missing_and_invalid():
     assert client.get("/api/v1/events", headers=headers("invalid")).status_code == 401
 
 def test_role_separation(monkeypatch):
-    monkeypatch.setattr("app.storage.recent_events", lambda limit: [])
+    monkeypatch.setattr("app.storage.recent_events", lambda limit, principal: [])
     assert client.get("/api/v1/events", headers=headers("r"*40)).status_code == 200
     assert client.get("/api/v1/events", headers=headers("w"*40)).status_code == 403
     assert client.post("/api/v1/events", json=EVENT, headers=headers("r"*40)).status_code == 403
