@@ -2,6 +2,8 @@
 import hashlib
 import hmac
 import os
+import psycopg
+from app import identity, storage
 from fastapi import HTTPException, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
@@ -15,6 +17,17 @@ def authorize(permission: str):
             raise HTTPException(503, "Access control not configured")
         if credentials is None:
             raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
+        token = credentials.credentials
+        if token.startswith(identity.PREFIX):
+            try:
+                account = identity.lookup_identity(token)
+            except (storage.StorageDisabled, psycopg.Error):
+                raise HTTPException(503, "Identity storage unavailable") from None
+            if account is None:
+                raise HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"})
+            if account["role"] != permission:
+                raise HTTPException(403, "Insufficient permission")
+            return "identity:" + account["name"]
         digest = hashlib.sha256(credentials.credentials.encode()).digest()
         matches = {role: hmac.compare_digest(digest, hashlib.sha256(key.encode()).digest())
                    for role, key in keys.items()}
@@ -22,6 +35,7 @@ def authorize(permission: str):
             raise HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"})
         if not matches[permission]:
             raise HTTPException(403, "Insufficient permission")
+        return "service:" + permission
     return check
 
 require_reader = authorize("reader")
