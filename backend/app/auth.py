@@ -1,0 +1,28 @@
+"""Local service credentials with explicit read/write permissions."""
+import hashlib
+import hmac
+import os
+from fastapi import HTTPException, Security
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+bearer = HTTPBearer(auto_error=False)
+
+def authorize(permission: str):
+    def check(credentials: HTTPAuthorizationCredentials | None = Security(bearer)):
+        keys = {role: os.getenv("SENTINEL_" + role.upper() + "_TOKEN", "")
+                for role in ("reader", "writer")}
+        if any(len(key) < 32 for key in keys.values()) or keys["reader"] == keys["writer"]:
+            raise HTTPException(503, "Access control not configured")
+        if credentials is None:
+            raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
+        digest = hashlib.sha256(credentials.credentials.encode()).digest()
+        matches = {role: hmac.compare_digest(digest, hashlib.sha256(key.encode()).digest())
+                   for role, key in keys.items()}
+        if not any(matches.values()):
+            raise HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"})
+        if not matches[permission]:
+            raise HTTPException(403, "Insufficient permission")
+    return check
+
+require_reader = authorize("reader")
+require_writer = authorize("writer")
