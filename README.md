@@ -48,3 +48,11 @@ python -m app.identity revoke collector
 ```
 
 The operator CLI generates random credentials; PostgreSQL stores only SHA-256 digests. Legacy scoped environment credentials remain supported and must still be configured. Named identities can be revoked; a request already authorized may finish. Successful persisted event reads/writes record the server-derived identity and operation in the same transaction as the event query or change. Audit records exclude tokens and event payloads. Database administrators can review the audit table; it is not tamper-proof and does not record denied requests. No password login or JWT is implemented. This remains local research software.
+
+## Explainable anomaly analysis (Patch 05)
+
+Apply `backend/migrations/003_login_analysis_index.sql` using the same psql command pattern as the previous migrations. With a reader bearer credential, call `GET /api/v1/analytics/anomalies?baseline_limit=500&evaluation_limit=50`. This reads at most 2,100 login events, divides newest ingestion IDs into an evaluation cohort and older IDs into a baseline cohort, and records an analysis access audit.
+
+The statistical model estimates a Laplace-smoothed historical failure rate by actor (or pools the baseline for actors with fewer than ten historical logins). It flags a sufficiently large failure burst using a binomial upper-tail statistic with correction for the number of evaluated actors. Findings report observations, expected failures and baseline source. At least ten historical login events and three recent logins per evaluated actor are required. A result with no findings is not a guarantee of safety.
+
+This is an explainable statistical baseline, not a production attack classifier or an Isolation Forest. Login events are ordered by ingestion ID, not event time; non-login actions and IP/device context are not modeled. Binomial independence and stationarity assumptions can fail. Evaluation on labeled, authorized or synthetic datasets remains a future milestone.

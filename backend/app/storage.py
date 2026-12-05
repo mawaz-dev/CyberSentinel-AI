@@ -47,3 +47,16 @@ def record_audit(conn, principal: str, operation: str, event_id: int | None = No
         "INSERT INTO event_access_audit (principal, operation, event_id) VALUES (%s, %s, %s)",
         (principal, operation, event_id),
     )
+
+
+def analysis_sample(baseline_limit: int, evaluation_limit: int, principal: str) -> tuple[list[dict], list[dict]]:
+    """Read a bounded, disjoint login-event sample and audit the access."""
+    with connection() as conn:
+        rows = conn.execute(
+            """SELECT id, actor, action, outcome, created_at
+               FROM security_events WHERE action = 'login'
+               ORDER BY id DESC LIMIT %s""",
+            (baseline_limit + evaluation_limit,),
+        ).fetchall()
+        record_audit(conn, principal, "analyze")
+    return rows[evaluation_limit:], rows[:evaluation_limit]
