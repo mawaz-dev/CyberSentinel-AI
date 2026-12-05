@@ -15,3 +15,6 @@ Access control is fail-closed on missing or shared credentials. Service tokens a
 
 ## Patch 04 identity boundary
 Named service identities are provisioned offline, hold exactly one role, and are checked against stored token digests on every request. Revocation disables subsequent authorization. Existing environment credentials are retained for compatibility. A successful event read/write and its audit record share a database transaction, so an audit failure prevents the operation from succeeding. Audit data is not immutable against database administrators. Human accounts, rate limits, session management and rejected-request auditing remain out of scope.
+
+## Patch 05 statistical analysis
+Reader authorization -> bounded login query (older baseline and latest evaluation cohort are disjoint) -> smoothed per-actor or pooled failure rates -> corrected upper-tail test -> evidence-ranked findings. No raw secrets are read; successful sample access is audited. Findings are computed on demand, not persisted or used for automatic blocking. This statistical baseline supports later comparison with a separately evaluated ML model.

@@ -5,11 +5,11 @@ from app import storage
 from app.auth import require_reader, require_writer
 from pydantic import BaseModel, Field
 
-app = FastAPI(title='CyberSentinel AI', version='0.4.0')
+app = FastAPI(title='CyberSentinel AI', version='0.5.0')
 
 class Health(BaseModel):
     status: str = 'ok'
-    version: str = '0.4.0'
+    version: str = '0.5.0'
 
 class SecurityEvent(BaseModel):
     actor: str = Field(min_length=1, max_length=128)
@@ -43,3 +43,18 @@ def list_events(limit: int = Query(50, ge=1, le=100), principal: str = Depends(r
         return storage.recent_events(limit, principal)
     except (storage.StorageDisabled, psycopg.Error):
         raise HTTPException(status_code=503, detail="Event storage unavailable") from None
+
+
+@app.get('/api/v1/analytics/anomalies')
+def analyze_events(
+    baseline_limit: int = Query(500, ge=10, le=2000),
+    evaluation_limit: int = Query(50, ge=3, le=100),
+    principal: str = Depends(require_reader),
+):
+    from app.anomaly import analyze
+
+    try:
+        baseline, recent = storage.analysis_sample(baseline_limit, evaluation_limit, principal)
+    except (storage.StorageDisabled, psycopg.Error):
+        raise HTTPException(status_code=503, detail="Event storage unavailable") from None
+    return analyze(baseline, recent)
