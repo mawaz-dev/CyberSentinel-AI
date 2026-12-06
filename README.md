@@ -76,3 +76,22 @@ precision, recall, F1, false-positive rate and scenario-specific alerts.
 
 The optional evaluation dependencies are installed in CI; the API itself does not
 load or serve the model. See [evaluation protocol and example results](docs/evaluation.md).
+
+## Offline phishing URL triage (Patch 07)
+
+A reader-authorized POST endpoint accepts an absolute HTTP(S) URL and returns
+a bounded heuristic score, low/medium/high triage level, and explanatory
+indicators. It does not resolve DNS, follow redirects, open a URL, or store the
+submitted URL. Example using a reserved demonstration domain:
+
+```sh
+curl -X POST http://127.0.0.1:8000/api/v1/analytics/phishing-url \
+  -H "Authorization: Bearer ${SENTINEL_READER_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.test/"}'
+```
+
+The score is a rule-based review aid, not an ML prediction, reputation check,
+or probability of phishing. Low risk does not establish safety.
+See [URL triage protocol](docs/phishing-triage.md) for the input contract,
+rules and limitations.

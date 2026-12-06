@@ -3,7 +3,8 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Query, Depends
 from app import storage
 from app.auth import require_reader, require_writer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
+from app.phishing import InvalidURL, URLAssessment, assess_url
 
 app = FastAPI(title='CyberSentinel AI', version='0.5.0')
 
@@ -58,3 +59,16 @@ def analyze_events(
     except (storage.StorageDisabled, psycopg.Error):
         raise HTTPException(status_code=503, detail="Event storage unavailable") from None
     return analyze(baseline, recent)
+
+
+class URLInput(BaseModel):
+    url: SecretStr
+
+
+@app.post('/api/v1/analytics/phishing-url', response_model=URLAssessment)
+def assess_phishing_url(payload: URLInput, principal: str = Depends(require_reader)):
+    # Never fetch the URL, log it explicitly, echo it back, or persist the assessment.
+    try:
+        return assess_url(payload.url.get_secret_value())
+    except InvalidURL as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None

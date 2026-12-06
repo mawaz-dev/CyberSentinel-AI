@@ -40,3 +40,13 @@ on training windows only and its threshold is derived from calibration windows
 only. Test labels are used exclusively for scoring metrics. Both methods receive
 the same test windows; the offline report is not an API response. No live event
 data, persisted model, credentials, network requests or remediation enter this path.
+
+## Patch 07 passive URL triage
+
+Reader authorization -> bounded URL syntax validation -> offline lexical
+signals -> capped score and explanatory response. No URL is fetched, resolved
+or persisted by this endpoint; named identity authentication may still query
+the identity store. The analyzer only uses Python's standard library.
+The endpoint accepts URLs in a POST body, not a query string, and does not
+return the original URL. Do not submit URLs with real credentials or sensitive
+tokens. External infrastructure logging is outside the analyzer's control.
