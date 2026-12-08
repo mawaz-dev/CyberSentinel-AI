@@ -1,10 +1,12 @@
 from datetime import datetime
+from typing import Annotated
 import psycopg
 from fastapi import FastAPI, HTTPException, Query, Depends
 from app import storage
 from app.auth import require_reader, require_writer
 from pydantic import BaseModel, Field, SecretStr
 from app.phishing import InvalidURL, URLAssessment, assess_url
+from app.ingestion import (InvalidRecord, MAX_RECORDS, MAX_RECORD_LENGTH, SourceFormat, normalize_record)
 
 app = FastAPI(title='CyberSentinel AI', version='0.5.0')
 
@@ -72,3 +74,29 @@ def assess_phishing_url(payload: URLInput, principal: str = Depends(require_read
         return assess_url(payload.url.get_secret_value())
     except InvalidURL as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
+
+
+class LogBatch(BaseModel):
+    source_format: SourceFormat
+    records: list[Annotated[str, Field(min_length=1, max_length=MAX_RECORD_LENGTH)]] = Field(
+        min_length=1, max_length=MAX_RECORDS
+    )
+
+
+class StoredLogEvent(StoredEvent):
+    occurred_at: datetime
+    source_format: SourceFormat
+
+
+@app.post('/api/v1/events/ingest', response_model=list[StoredLogEvent], status_code=201)
+def ingest_logs(batch: LogBatch, principal: str = Depends(require_writer)):
+    events = []
+    for index, raw in enumerate(batch.records):
+        try:
+            events.append(normalize_record(raw, batch.source_format))
+        except InvalidRecord as exc:
+            raise HTTPException(status_code=422, detail={"record_index": index, "reason": str(exc)}) from None
+    try:
+        return storage.insert_event_batch(events, principal)
+    except (storage.StorageDisabled, psycopg.Error):
+        raise HTTPException(status_code=503, detail="Event storage unavailable") from None
