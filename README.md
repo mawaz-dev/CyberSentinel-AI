@@ -95,3 +95,22 @@ The score is a rule-based review aid, not an ML prediction, reputation check,
 or probability of phishing. Low risk does not establish safety.
 See [URL triage protocol](docs/phishing-triage.md) for the input contract,
 rules and limitations.
+
+## Batch security log ingestion (Patch 08)
+
+Apply `backend/migrations/004_log_ingestion.sql` after the previous migrations
+using the same psql procedure. The authenticated writer endpoint accepts up to
+100 JSON-encoded records per request, validates the entire batch before
+writing and stores normalized events together with their audit entries in a
+single PostgreSQL transaction.
+
+```sh
+curl -X POST http://127.0.0.1:8000/api/v1/events/ingest \
+  -H "Authorization: Bearer ${SENTINEL_WRITER_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{"source_format":"auth-json","records":["{\"username\":\"synthetic-user\",\"event\":\"sign_in\",\"result\":\"denied\",\"timestamp\":\"2026-12-08T18:30:00+05:00\"}"]}'
+```
+
+See [log ingestion contract](docs/log-ingestion.md) for both supported formats,
+limits, UTC handling and transactional behavior. Existing login analytics
+consume normalized login events in ingestion-ID order.

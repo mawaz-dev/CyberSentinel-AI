@@ -4,6 +4,7 @@ from contextlib import contextmanager
 
 import psycopg
 from psycopg.rows import dict_row
+from app.ingestion import MAX_RECORDS, NormalizedEvent
 
 
 class StorageDisabled(Exception):
@@ -60,3 +61,21 @@ def analysis_sample(baseline_limit: int, evaluation_limit: int, principal: str) 
         ).fetchall()
         record_audit(conn, principal, "analyze")
     return rows[evaluation_limit:], rows[:evaluation_limit]
+
+
+def insert_event_batch(events: list[NormalizedEvent], principal: str) -> list[dict]:
+    """Store normalized events and per-event audit records in one transaction."""
+    if not 1 <= len(events) <= MAX_RECORDS:
+        raise ValueError("Invalid batch size.")
+    rows = []
+    with connection() as conn:
+        for event in events:
+            row = conn.execute(
+                """INSERT INTO security_events (actor, action, outcome, occurred_at, source_format)
+                   VALUES (%s, %s, %s, %s, %s)
+                   RETURNING id, actor, action, outcome, created_at, occurred_at, source_format""",
+                (event.actor, event.action, event.outcome, event.occurred_at, event.source_format),
+            ).fetchone()
+            record_audit(conn, principal, "write", row["id"])
+            rows.append(row)
+    return rows

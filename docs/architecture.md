@@ -50,3 +50,20 @@ the identity store. The analyzer only uses Python's standard library.
 The endpoint accepts URLs in a POST body, not a query string, and does not
 return the original URL. Do not submit URLs with real credentials or sensitive
 tokens. External infrastructure logging is outside the analyzer's control.
+
+## Patch 08 log ingestion and normalization
+
+```mermaid
+flowchart TD
+    W[Writer authorization] --> V[Bounded batch validation]
+    V --> N[Source adapter and UTC normalization]
+    N --> T[Single PostgreSQL transaction]
+    T --> E[Canonical events]
+    T --> A[Per-event audit rows]
+```
+
+All records must normalize successfully before storage begins. Insertion and
+auditing share a transaction; failure rolls back the complete batch. Existing
+single-event endpoints keep their schema and legacy rows have nullable
+source-format and occurrence-time metadata. Login analytics still use
+ingestion order, not source timestamps. No raw log payload is persisted.

@@ -7,7 +7,8 @@ Project 01/20: CyberSentinel-AI
 - Patch 04: named service identities, revocation and transactional event access auditing (merged in PR #3).
 - Patch 05: explainable statistical login anomaly baseline and authenticated analytics endpoint (merged in PR #4).
 - Patch 06: offline synthetic evaluation of the statistical baseline versus Isolation Forest; separate training/calibration/test cohorts and metrics (merged in PR #5).
-- Patch 07: offline reader-authorized phishing URL triage with bounded parsing, explainable indicators and regression tests.
-- Next: defensive event ingestion and normalization; independent evaluation remains planned.
+- Patch 07: offline reader-authorized phishing URL triage with bounded parsing, explainable indicators and regression tests (merged in PR #6).
+- Patch 08: writer-authorized batch log ingestion, strict source adapters, UTC normalization and atomic PostgreSQL event/audit persistence.
+- Next: dashboard and threat analytics; independent evaluation remains planned.
 
 A model is fitted only in the offline benchmark. No deployed model, real-world detection efficacy or production security capability is claimed.
