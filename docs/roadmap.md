@@ -6,7 +6,7 @@
 4. ML anomaly detection and evaluation
 5. Offline phishing risk analysis
 6. Log ingestion and normalization
-7. React dashboard
+7. Same-origin monitoring dashboard (dependency-free browser console in Patch 09)
 8. Threat analytics
 9. Incident reporting and alerts
 10. Integration and security testing

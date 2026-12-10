@@ -114,3 +114,23 @@ curl -X POST http://127.0.0.1:8000/api/v1/events/ingest \
 See [log ingestion contract](docs/log-ingestion.md) for both supported formats,
 limits, UTC handling and transactional behavior. Existing login analytics
 consume normalized login events in ingestion-ID order.
+
+## Local security monitoring dashboard (Patch 09)
+
+After the database migrations and reader/writer token configuration, start
+the API as described above and open http://127.0.0.1:8000/dashboard.
+Enter a reader bearer token and select **Connect / refresh**.
+
+The console displays counts and failure share for up to 100 recent ingestion
+records, an outcome-filtered event table, statistical login anomaly findings
+and an on-demand offline URL triage form. It makes same-origin authenticated
+API requests and does not persist credentials or use external assets.
+Clear the session before leaving the device. See [dashboard design and
+verification](docs/dashboard.md).
+
+Frontend regression checks (Node.js 22+; no npm install required), from backend:
+
+```sh
+node --check app/dashboard/console.mjs
+node --test tests/dashboard/*.test.mjs
+```
