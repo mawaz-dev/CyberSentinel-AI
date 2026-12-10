@@ -36,3 +36,8 @@ jobs:
       - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/003_login_analysis_index.sql
       - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/004_log_ingestion.sql
       - run: python -m pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --check app/dashboard/console.mjs
+      - run: node --test tests/dashboard/*.test.mjs

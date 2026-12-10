@@ -100,3 +100,30 @@ def ingest_logs(batch: LogBatch, principal: str = Depends(require_writer)):
         return storage.insert_event_batch(events, principal)
     except (storage.StorageDisabled, psycopg.Error):
         raise HTTPException(status_code=503, detail="Event storage unavailable") from None
+
+
+@app.get("/dashboard", include_in_schema=False)
+@app.get("/dashboard/{asset}", include_in_schema=False)
+def dashboard(asset: str = "index.html"):
+    """Serve only explicitly allowed same-origin console resources."""
+    from pathlib import Path
+    from fastapi.responses import FileResponse
+
+    media_types = {
+        "index.html": "text/html",
+        "styles.css": "text/css",
+        "console.mjs": "text/javascript",
+        "client.mjs": "text/javascript",
+    }
+    if asset not in media_types:
+        raise HTTPException(status_code=404, detail="Not found")
+    return FileResponse(
+        Path(__file__).parent / "dashboard" / asset,
+        media_type=media_types[asset],
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

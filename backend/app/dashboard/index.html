@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CyberSentinel | Security console</title>
+<link rel="stylesheet" href="/dashboard/styles.css">
+<script type="module" src="/dashboard/console.mjs"></script>
+</head>
+<body>
+<header><div class="eyebrow">CYBERSENTINEL / RESEARCH CONSOLE</div>
+<h1>Security monitoring</h1><p>Inspect recent events and explainable risk signals. Local research use only.</p></header>
+<main>
+<section class="panel" aria-labelledby="session-title">
+<h2 id="session-title">Reader session</h2>
+<form id="connect-form" autocomplete="off">
+<label for="token">Reader bearer token</label>
+<div class="controls"><input id="token" type="password" autocomplete="off" spellcheck="false">
+<button type="submit" id="refresh">Connect / refresh</button><button type="button" id="clear">Clear session</button></div>
+</form>
+<p id="session-status" role="status">Not connected. The token is kept only in this page's memory.</p>
+</section>
+<section class="panel" aria-labelledby="events-title">
+<h2 id="events-title">Recent security events</h2>
+<p>Newest 100 ingestion records at most; counts describe this sample, not all historical activity.</p>
+<p id="event-status" role="status">Connect to load events.</p>
+<div class="metrics">
+<div><span>Sample size</span><strong id="total">—</strong></div>
+<div><span>Successful</span><strong id="success">—</strong></div>
+<div><span>Failed</span><strong id="failure">—</strong></div>
+</div>
+<label for="failure-share">Failure share within sample</label>
+<progress id="failure-share" max="100" value="0"></progress><span id="share-text"> —</span>
+<div class="controls filter"><label for="outcome">Filter outcome</label><select id="outcome"><option value="all">All</option><option value="success">Success</option><option value="failure">Failure</option></select></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Ingested (UTC)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Outcome</th></tr></thead><tbody id="event-rows"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="anomaly-title">
+<h2 id="anomaly-title">Login anomaly findings</h2>
+<p>Statistical indicators, not confirmed attacks. The tail statistic is not an attack probability.</p>
+<p id="anomaly-status" role="status">Connect to analyze recent logins.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Actor</th><th scope="col">Failed / observed</th><th scope="col">Expected failures</th><th scope="col">Baseline</th><th scope="col">Tail statistic</th></tr></thead><tbody id="anomaly-rows"></tbody></table></div>
+</section>
+<section class="panel" aria-labelledby="triage-title">
+<h2 id="triage-title">Offline URL triage</h2>
+<p>Lexical inspection only. Never visits URLs. Do not submit secrets, credentials or sensitive links.</p>
+<form id="triage-form" autocomplete="off">
+<label for="url">HTTP(S) URL</label>
+<div class="controls"><input id="url" type="text" inputmode="url" maxlength="2048" autocomplete="off" spellcheck="false" placeholder="https://example.test/" required><button id="assess" disabled>Assess URL</button></div>
+</form>
+<p id="triage-status" role="status">Connect with a reader token to assess a URL.</p>
+<ul id="signals"></ul>
+</section>
+</main>
+<footer>CyberSentinel-AI · Patch 09 · Indicators support human review; no automated remediation.</footer>
+</body></html>

@@ -1,7 +1,7 @@
 # Architecture
 
 ## Target system (planned)
-React dashboard -> FastAPI service -> PostgreSQL event store -> asynchronous analysis worker -> incident store -> dashboard.
+Browser dashboard -> FastAPI service -> PostgreSQL event store -> asynchronous analysis worker -> incident store -> dashboard.
 
 Patch 02 adds optional PostgreSQL persistence behind a storage module. Each operation uses a short-lived transaction and parameterized SQL; the database enforces field constraints. Local compose binds PostgreSQL to loopback. Patch 03 adds independent reader/writer service bearer credentials to persisted event endpoints; health and nonpersistent validation remain public. The API must not be publicly exposed. Future modules will include authentication, ingestion, feature extraction, anomaly scoring, explanations, incident review and reporting.
 
@@ -67,3 +67,22 @@ auditing share a transaction; failure rolls back the complete batch. Existing
 single-event endpoints keep their schema and legacy rows have nullable
 source-format and occurrence-time metadata. Login analytics still use
 ingestion order, not source timestamps. No raw log payload is persisted.
+
+## Patch 09 local monitoring console
+
+```mermaid
+flowchart TD
+    B[Local browser console] --> H[Same-origin bearer requests]
+    H --> E[Event sample API]
+    H --> A[Anomaly API]
+    H --> P[Offline URL triage API]
+    E --> D[PostgreSQL and audit]
+    A --> D
+```
+
+The data-free shell uses dependency-free ES modules and existing reader
+authorization. The token remains in page memory; clear/logout and page
+navigation invalidate pending requests and clear data. Browser rendering
+uses text nodes, and the static assets have a restrictive CSP. The panels
+show separate bounded samples, not a live or consistent historical snapshot.
+See [dashboard design](dashboard.md).
