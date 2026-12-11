@@ -79,3 +79,26 @@ def insert_event_batch(events: list[NormalizedEvent], principal: str) -> list[di
             record_audit(conn, principal, "write", row["id"])
             rows.append(row)
     return rows
+
+
+class ReportTooLarge(Exception):
+    """Requested time window exceeded the report event budget."""
+
+
+def historical_events(start, end, principal: str) -> list[dict]:
+    """Read a complete bounded time window, or refuse it rather than silently sample."""
+    from app.threat_report import MAX_EVENTS
+
+    with connection() as conn:
+        conn.execute("SET LOCAL statement_timeout = '5s'")
+        rows = conn.execute(
+            """SELECT id, actor, action, outcome, created_at
+               FROM security_events
+               WHERE created_at >= %s AND created_at < %s
+               ORDER BY created_at, id LIMIT %s""",
+            (start, end, MAX_EVENTS + 1),
+        ).fetchall()
+        if len(rows) > MAX_EVENTS:
+            raise ReportTooLarge()
+        record_audit(conn, principal, "analyze")
+        return rows

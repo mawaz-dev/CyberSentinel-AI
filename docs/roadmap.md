@@ -7,8 +7,8 @@
 5. Offline phishing risk analysis
 6. Log ingestion and normalization
 7. Same-origin monitoring dashboard (dependency-free browser console in Patch 09)
-8. Threat analytics
-9. Incident reporting and alerts
+8. Historical threat analytics and evidence-backed review candidates (Patch 10)
+9. Persistent incident review workflow and alerts
 10. Integration and security testing
 11. Docker and CI
 12. Final research report and release

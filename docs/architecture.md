@@ -86,3 +86,23 @@ navigation invalidate pending requests and clear data. Browser rendering
 uses text nodes, and the static assets have a restrictive CSP. The panels
 show separate bounded samples, not a live or consistent historical snapshot.
 See [dashboard design](dashboard.md).
+
+## Patch 10 historical report
+
+```mermaid
+flowchart TD
+    R[Reader authorization] --> V[UTC time window]
+    V --> Q[Bounded PostgreSQL read]
+    Q --> A[Transactional analysis audit]
+    Q --> S[Complete event snapshot]
+    S --> H[Hourly and action counts]
+    S --> I[Failed-login review candidates]
+    H --> O[Typed JSON report]
+    I --> O
+```
+
+The ingestion-time window is half-open and capped at 168 hours and 10,000 events.
+The same bounded event snapshot powers counts and fixed quarter-hour failure
+burst candidates. Oversized windows are refused. Candidate evidence IDs and
+rankings are bounded, with explicit truncation metadata. Reports are local,
+on-demand and not persisted or automated alerts. See [report contract](threat-report.md).

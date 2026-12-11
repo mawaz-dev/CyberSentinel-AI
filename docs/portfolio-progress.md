@@ -10,6 +10,7 @@ Project 01/20: CyberSentinel-AI
 - Patch 07: offline reader-authorized phishing URL triage with bounded parsing, explainable indicators and regression tests (merged in PR #6).
 - Patch 08: writer-authorized batch log ingestion, strict source adapters, UTC normalization and atomic PostgreSQL event/audit persistence.
 - Patch 09: same-origin reader monitoring dashboard, event sample metrics and filtering, anomaly findings and offline URL triage; Python and Node regression tests.
-- Next: historical threat analytics and incident reporting; independent evaluation remains planned.
+- Patch 10: bounded historical threat report with UTC hourly aggregates and action counts, explainable login-failure burst candidates with evidence IDs, reader access and transactional audit.
+- Next: persistent incident lifecycle and review workflow; integration testing and independent evaluation remain planned.
 
 A model is fitted only in the offline benchmark. No deployed model, real-world detection efficacy or production security capability is claimed.
