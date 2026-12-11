@@ -134,3 +134,20 @@ Frontend regression checks (Node.js 22+; no npm install required), from backend:
 node --check app/dashboard/console.mjs
 node --test tests/dashboard/*.test.mjs
 ```
+
+## Historical threat report (Patch 10)
+
+Use the reader-authenticated `GET /api/v1/analytics/threat-report` endpoint to
+summarize 1–168 hours of ingestion-time event history, with exact counts, hourly
+buckets, action rankings and evidence-backed failed-login review candidates.
+The complete window is capped at 10,000 events; a larger window is refused, not
+sampled silently. No migration beyond Patch 08 is necessary.
+
+```sh
+curl -H "Authorization: Bearer ${SENTINEL_READER_TOKEN}" \
+  "http://127.0.0.1:8000/api/v1/analytics/threat-report?hours=24"
+```
+
+The JSON report is available via the API (not yet a dashboard panel). The
+deterministic rule produces review candidates rather than confirmed incidents,
+and does not persist them or send alerts. See [report design](docs/threat-report.md).

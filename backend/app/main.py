@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Annotated
 import psycopg
-from fastapi import FastAPI, HTTPException, Query, Depends
+from fastapi import FastAPI, HTTPException, Query, Depends, Response
 from app import storage
 from app.auth import require_reader, require_writer
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import AwareDatetime, BaseModel, Field, SecretStr
+from app.threat_report import MAX_WINDOW_HOURS, ThreatReport, build_report
 from app.phishing import InvalidURL, URLAssessment, assess_url
 from app.ingestion import (InvalidRecord, MAX_RECORDS, MAX_RECORD_LENGTH, SourceFormat, normalize_record)
 
@@ -127,3 +128,26 @@ def dashboard(asset: str = "index.html"):
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+@app.get("/api/v1/analytics/threat-report", response_model=ThreatReport)
+def threat_report(
+    response: Response,
+    hours: int = Query(24, ge=1, le=MAX_WINDOW_HOURS),
+    end: AwareDatetime | None = Query(None),
+    principal: str = Depends(require_reader),
+):
+    """Summarize a complete ingestion-time window and rank rule-based candidates."""
+    try:
+        window_end = (end or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        window_start = window_end - timedelta(hours=hours)
+    except (OverflowError, ValueError):
+        raise HTTPException(status_code=422, detail="Invalid report time range") from None
+    try:
+        rows = storage.historical_events(window_start, window_end, principal)
+    except storage.ReportTooLarge:
+        raise HTTPException(status_code=413, detail="Report exceeds event budget; request a shorter window") from None
+    except (storage.StorageDisabled, psycopg.Error):
+        raise HTTPException(status_code=503, detail="Event storage unavailable") from None
+    response.headers["Cache-Control"] = "no-store"
+    return build_report(rows, window_start, window_end)
