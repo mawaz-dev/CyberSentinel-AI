@@ -106,3 +106,24 @@ The same bounded event snapshot powers counts and fixed quarter-hour failure
 burst candidates. Oversized windows are refused. Candidate evidence IDs and
 rankings are bounded, with explicit truncation metadata. Reports are local,
 on-demand and not persisted or automated alerts. See [report contract](threat-report.md).
+
+## Patch 11 incident review
+
+```mermaid
+flowchart TD
+    A[Named analyst] --> V[Canonical closed UTC bucket]
+    V --> E[Bounded stored evidence query]
+    E --> T[Unique incident key and immutable evidence snapshot]
+    A --> L[Version check and row lock]
+    L --> S[Allowed review transition]
+    T --> H[Transactional incident audit]
+    S --> H
+    R[Reader or analyst] --> Q[Bounded list, detail, history]
+    Q --> H
+```
+
+Named analyst identities inherit read scope and add incident write scope;
+collectors retain event ingestion only. Incident state and successful access
+audits share PostgreSQL transactions. Evidence IDs are snapshot references,
+not a claim that the original events will be retained indefinitely. See
+[incident review contract](incident-review.md) for the lifecycle and limitations.

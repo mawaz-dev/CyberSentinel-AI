@@ -15,7 +15,7 @@ def token_digest(token: str) -> str:
 
 
 def create_identity(name: str, role: str) -> str:
-    if not NAME.fullmatch(name) or role not in {"reader", "writer"}:
+    if not NAME.fullmatch(name) or role not in {"reader", "writer", "analyst"}:
         raise ValueError("Invalid identity name or role")
     token = PREFIX + secrets.token_urlsafe(32)
     with storage.connection() as conn:
@@ -47,7 +47,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("create")
     create.add_argument("name")
-    create.add_argument("role", choices=["reader", "writer"])
+    create.add_argument("role", choices=["reader", "writer", "analyst"])
     revoke = commands.add_parser("revoke")
     revoke.add_argument("name")
     args = parser.parse_args()

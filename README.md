@@ -151,3 +151,14 @@ curl -H "Authorization: Bearer ${SENTINEL_READER_TOKEN}" \
 The JSON report is available via the API (not yet a dashboard panel). The
 deterministic rule produces review candidates rather than confirmed incidents,
 and does not persist them or send alerts. See [report design](docs/threat-report.md).
+
+## Persistent incident review (Patch 11)
+
+Apply `backend/migrations/005_incidents.sql` and provision a named analyst
+using `python -m app.identity create reviewer analyst` from backend.
+Register complete quarter-hour login-burst candidates through
+`POST /api/v1/incidents`; the server verifies stored evidence and deduplicates
+by actor, rule and bucket. Reader credentials can list records and see review
+history; only named analysts can change incident state. Version checks and
+transactional audit records protect concurrent reviews.
+See [incident API contract and migration guide](docs/incident-review.md).

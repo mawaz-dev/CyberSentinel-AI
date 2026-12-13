@@ -9,7 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 bearer = HTTPBearer(auto_error=False)
 
-def authorize(permission: str):
+def authorize(*permissions: str):
     def check(credentials: HTTPAuthorizationCredentials | None = Security(bearer)):
         keys = {role: os.getenv("SENTINEL_" + role.upper() + "_TOKEN", "")
                 for role in ("reader", "writer")}
@@ -25,7 +25,7 @@ def authorize(permission: str):
                 raise HTTPException(503, "Identity storage unavailable") from None
             if account is None:
                 raise HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"})
-            if account["role"] != permission:
+            if account["role"] not in permissions:
                 raise HTTPException(403, "Insufficient permission")
             return "identity:" + account["name"]
         digest = hashlib.sha256(credentials.credentials.encode()).digest()
@@ -33,10 +33,13 @@ def authorize(permission: str):
                    for role, key in keys.items()}
         if not any(matches.values()):
             raise HTTPException(401, "Invalid credentials", headers={"WWW-Authenticate": "Bearer"})
-        if not matches[permission]:
+        role = next(role for role, matched in matches.items() if matched)
+        if role not in permissions:
             raise HTTPException(403, "Insufficient permission")
-        return "service:" + permission
+        return "service:" + role
     return check
 
-require_reader = authorize("reader")
+require_reader = authorize("reader", "analyst")
 require_writer = authorize("writer")
+
+require_analyst = authorize("analyst")

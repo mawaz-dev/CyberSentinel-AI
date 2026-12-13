@@ -3,6 +3,7 @@ from typing import Annotated
 import psycopg
 from fastapi import FastAPI, HTTPException, Query, Depends, Response
 from app import storage
+from app.incidents import router as incident_router
 from app.auth import require_reader, require_writer
 from pydantic import AwareDatetime, BaseModel, Field, SecretStr
 from app.threat_report import MAX_WINDOW_HOURS, ThreatReport, build_report
@@ -10,6 +11,7 @@ from app.phishing import InvalidURL, URLAssessment, assess_url
 from app.ingestion import (InvalidRecord, MAX_RECORDS, MAX_RECORD_LENGTH, SourceFormat, normalize_record)
 
 app = FastAPI(title='CyberSentinel AI', version='0.5.0')
+app.include_router(incident_router)
 
 class Health(BaseModel):
     status: str = 'ok'
