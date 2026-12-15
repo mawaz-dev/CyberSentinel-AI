@@ -1,18 +1,27 @@
 // Explicit same-origin paths only; URLs under assessment are never navigated.
-export async function request(token, path, {body, signal, fetcher = fetch} = {}) {
-  const endpoints = ['/api/v1/events?limit=100', '/api/v1/analytics/anomalies',
-    '/api/v1/analytics/phishing-url'];
-  if (!endpoints.includes(path)) throw new Error('Unsupported endpoint.');
+export async function request(token, path, {body, method = body === undefined ? 'GET' : 'POST', signal, fetcher = fetch} = {}) {
+  const reads = ['/api/v1/events?limit=100', '/api/v1/analytics/anomalies',
+    '/api/v1/alerts?limit=50&unacknowledged=true', '/api/v1/incidents?limit=50',
+    '/api/v1/alerts/analyst-access'];
+  const allowed = (method === 'GET' && body === undefined && (reads.includes(path) ||
+    /^\/api\/v1\/incidents\/[1-9][0-9]{0,18}\/history$/.test(path))) ||
+    (method === 'POST' && ((body !== undefined &&
+      ['/api/v1/analytics/phishing-url', '/api/v1/incidents'].includes(path)) ||
+      (body === undefined && /^\/api\/v1\/alerts\/[1-9][0-9]{0,18}\/acknowledge$/.test(path)))) ||
+    (method === 'PATCH' && body !== undefined &&
+      /^\/api\/v1\/incidents\/[1-9][0-9]{0,18}\/status$/.test(path));
+  if (!allowed) throw new Error('Unsupported endpoint.');
   const headers = {Authorization: 'Bearer ' + token, Accept: 'application/json'};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetcher(path, {
-    method: body === undefined ? 'GET' : 'POST', headers,
+    method, headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal, cache: 'no-store', credentials: 'omit', redirect: 'error',
     referrerPolicy: 'no-referrer',
   });
   if (!response.ok) {
     const messages = {401: 'Reader credentials rejected.', 403: 'Reader permission required.',
+      404: 'Record no longer found.', 409: 'Incident changed. Refresh and review again.',
       422: 'Invalid input.', 503: 'Service or storage unavailable.'};
     throw new Error(messages[response.status] || 'API request failed.');
   }

@@ -66,8 +66,8 @@ failure rolls back a mutation; denied/failed operations are not success
 audits. Queries are parameterized and have a five-second statement timeout.
 A partial index supports actor-specific failed-login evidence queries.
 Audit logs are not tamper-proof against database administrators;
-retention, notification delivery, dashboard incident controls and production
-security hardening remain future work.
+retention, external notification delivery and production
+security hardening remain future work. Patch 12 adds local notification delivery and dashboard incident controls; see [alerting](alerting.md).
 
 ## Verification
 `cd backend && python -m pytest -q`. Tests without a database check role
