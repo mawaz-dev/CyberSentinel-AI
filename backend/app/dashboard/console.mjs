@@ -1,10 +1,12 @@
 import {request, summarize, filterEvents, utc, latestOperation, anomalyMessage, renderRows} from './client.mjs';
+import {createWorkflow} from './workflow.mjs';
 const el = id => document.getElementById(id);
 const set = (id, text) => { el(id).textContent = String(text); };
 let token = '';
 let events = [];
 const overview = latestOperation();
 const triage = latestOperation();
+const workflow = createWorkflow(document, window, () => token);
 
 function drawEvents() {
   renderRows(el('event-rows'), filterEvents(events, el('outcome').value).map(e =>
@@ -22,6 +24,7 @@ function resetData() {
 function clearSession() {
   overview.clear();
   triage.clear();
+  workflow.clear();
   token = '';
   el('token').value = '';
   el('url').value = '';
@@ -50,7 +53,7 @@ el('connect-form').addEventListener('submit', async event => {
   clearSession();
   token = value;
   const operation = overview.begin();
-  set('session-status', 'Checking reader access…');
+  set('session-status', 'Checking dashboard access…');
   set('event-status', 'Loading events…');
   set('anomaly-status', 'Loading anomaly findings…');
   const results = await Promise.all([
@@ -73,9 +76,10 @@ el('connect-form').addEventListener('submit', async event => {
   ]);
   if (operation.active()) {
     const ok = results.some(Boolean);
-    set('session-status', ok ? 'Reader access confirmed. Refresh uses the in-memory token.' :
+    set('session-status', ok ? 'Read access confirmed. Refresh uses the in-memory token.' :
       'Overview unavailable. Check credentials and server configuration.');
     el('assess').disabled = false; // URL triage can work even when event storage is unavailable.
+    await workflow.start();
   }
 });
 el('clear').addEventListener('click', clearSession);

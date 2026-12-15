@@ -57,3 +57,5 @@ credentials are empty again. Reconnect with a writer token to verify denial.
 Historical time-window aggregation, persistent incident records, alert
 workflow, rate limiting and production session management are later
 milestones. No real-world detection efficacy or deployed ML is asserted.
+
+Patch 12 extends the console with scoped in-app notifications and analyst incident actions; see [alerting setup and workflow](alerting.md).

@@ -12,6 +12,7 @@ client = TestClient(app)
     ("/dashboard/styles.css", "text/css"),
     ("/dashboard/client.mjs", "text/javascript"),
     ("/dashboard/console.mjs", "text/javascript"),
+    ("/dashboard/workflow.mjs", "text/javascript"),
 ])
 def test_dashboard_assets(path, mime):
     response = client.get(path)
@@ -45,7 +46,7 @@ def test_dashboard_does_not_bypass_reader_authorization(monkeypatch):
     monkeypatch.setenv("SENTINEL_READER_TOKEN", "r" * 40)
     monkeypatch.setenv("SENTINEL_WRITER_TOKEN", "w" * 40)
     assert client.get("/dashboard").status_code == 200
-    for path in ["/api/v1/events?limit=100", "/api/v1/analytics/anomalies"]:
+    for path in ["/api/v1/events?limit=100", "/api/v1/analytics/anomalies", "/api/v1/alerts", "/api/v1/incidents"]:
         assert client.get(path).status_code == 401
         assert client.get(path, headers={"Authorization": "Bearer " + "w" * 40}).status_code == 403
     assert client.post("/api/v1/analytics/phishing-url", json={"url": "https://example.test/"}).status_code == 401

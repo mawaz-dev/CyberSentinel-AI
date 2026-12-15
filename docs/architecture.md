@@ -127,3 +127,23 @@ collectors retain event ingestion only. Incident state and successful access
 audits share PostgreSQL transactions. Evidence IDs are snapshot references,
 not a claim that the original events will be retained indefinitely. See
 [incident review contract](incident-review.md) for the lifecycle and limitations.
+
+## Patch 12 automated review alert workflow
+
+```mermaid
+flowchart TD
+    W[Local polling worker] --> Q[Bounded closed UTC bucket query]
+    Q --> C[Threshold-based candidates]
+    C --> N[Deduplicated persistent alert feed]
+    B[Reader or analyst dashboard] --> F[Scoped polling API]
+    F --> N
+    A[Named analyst] --> M[Transactional acknowledgment or incident registration]
+    M --> N
+    M --> I[Versioned incident lifecycle]
+```
+
+The worker does not create incidents or send network notifications. It
+persists local review alerts independent of analyst decisions; the dashboard
+polls the feed with memory-only credentials. Analyst-only actions retain
+server-side authorization and existing evidence and version checks.
+See [alerting contract](alerting.md).

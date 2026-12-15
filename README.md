@@ -162,3 +162,13 @@ by actor, rule and bucket. Reader credentials can list records and see review
 history; only named analysts can change incident state. Version checks and
 transactional audit records protect concurrent reviews.
 See [incident API contract and migration guide](docs/incident-review.md).
+
+## Automated review alerts and incident dashboard (Patch 12)
+
+Apply `backend/migrations/006_alerts.sql`. With the database configured, run
+`python -m app.alerts --threshold 5 --buckets 4 --interval 30` from backend in
+a separate terminal. The worker generates deduplicated local login-burst
+notifications from completed UTC buckets. Open the dashboard with reader
+or named analyst credentials to view outstanding alerts and incidents.
+Analysts can register incidents, acknowledge alerts and review lifecycle
+transitions. See [alerting setup, API and limitations](docs/alerting.md).

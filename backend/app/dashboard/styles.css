@@ -11,3 +11,5 @@ input{flex:1 1 15rem}button{background:#94e0d2;color:#12252a;font-weight:700;cur
 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0}.metrics div{background:#101820;padding:.75rem;border-radius:8px;overflow-wrap:anywhere}.metrics span{font-size:.8rem;color:#b6c7d4}.metrics strong{display:block;font-size:1.7rem}
 progress{display:block;width:100%;height:1rem;accent-color:#f0a37d;margin:.4rem 0}
 .filter{margin:1rem 0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.87rem}th,td{padding:.65rem;border-bottom:1px solid #344653;vertical-align:top;overflow-wrap:anywhere;max-width:19rem}th{color:#b6c7d4}footer{font-size:.85rem;color:#b6c7d4;margin-top:1rem}
+
+#alert-rows button,#incident-rows button{display:block;font-size:.8rem;margin:.25rem 0;padding:.35rem .6rem;max-width:100%}

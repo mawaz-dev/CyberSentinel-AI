@@ -18,7 +18,7 @@ test('connect, filter, refresh, triage, clear and deny writer access', async () 
     return nodes.get(id);
   };
   globalThis.document = {getElementById:get, createElement:element};
-  globalThis.window = element();
+  globalThis.window = {...element(), setInterval:()=>1, clearInterval:()=>{}};
   for (const name of ['event-rows','anomaly-rows']) get(name).ownerDocument = globalThis.document;
   get('outcome').value = 'all';
   const calls = [];
@@ -35,6 +35,9 @@ test('connect, filter, refresh, triage, clear and deny writer access', async () 
         {actor:'demo',observed_failures:8,observed_logins:8,expected_failures:.2,baseline_source:'actor',tail_probability:1e-8},
       ],
     };
+    else if (path.startsWith('/api/v1/alerts?')) data = {alerts:[],next_before_id:null};
+    else if (path.startsWith('/api/v1/incidents?')) data = {incidents:[],next_before_id:null};
+    else if (path.endsWith('/analyst-access')) return {ok:false,status:403};
     else data = {score:40,risk:'medium',disclaimer:'Triage only.',signals:[{explanation:'Plain HTTP',points:15}]};
     return {ok:true,json:async()=>data};
   };
@@ -51,7 +54,7 @@ test('connect, filter, refresh, triage, clear and deny writer access', async () 
   await get('outcome').fire('change');
   assert.equal(get('event-rows').children.length,1);
   await get('connect-form').fire('submit'); // memory token, empty input
-  assert.equal(calls.length,4);
+  assert.equal(calls.length,10);
   get('url').value = 'http://example.test/';
   await get('triage-form').fire('submit');
   assert.match(get('triage-status').textContent,/40\/100/);
