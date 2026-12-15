@@ -172,3 +172,10 @@ notifications from completed UTC buckets. Open the dashboard with reader
 or named analyst credentials to view outstanding alerts and incidents.
 Analysts can register incidents, acknowledge alerts and review lifecycle
 transitions. See [alerting setup, API and limitations](docs/alerting.md).
+
+## Container deployment (Patch 13)
+
+Use the dedicated loopback-only Docker Compose stack and checked migration
+runner described in [deployment and recovery](docs/deployment.md).
+The database is not exposed and the API and alert worker run as nonroot
+containers. Back up and test restoration before changing an existing database.

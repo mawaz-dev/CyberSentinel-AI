@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 import psycopg
 from fastapi import FastAPI, HTTPException, Query, Depends, Response
-from app import storage
+from app import storage, readiness
 from app.incidents import router as incident_router
 from app.alerts import router as alert_router
 from app.auth import require_reader, require_writer
@@ -31,6 +31,15 @@ def health():
 @app.post('/api/v1/events/validate')
 def validate_event(event: SecurityEvent):
     return {'valid': True, 'persisted': False, 'event': event.model_dump()}
+
+@app.get('/ready')
+def ready(response: Response):
+    response.headers['Cache-Control'] = 'no-store'
+    if not readiness.ready():
+        response.status_code = 503
+        return {'status': 'not_ready'}
+    return {'status': 'ready'}
+
 
 class StoredEvent(SecurityEvent):
     id: int
