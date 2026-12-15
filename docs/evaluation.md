@@ -65,3 +65,14 @@ is descriptive, not a confidence interval; use multiple seeds and independent
 authorized datasets before drawing conclusions. Latency and deployment evaluation
 are future work. No serialized model is served, no traffic is scanned, and no
 security response is automated.
+
+## Patch 14 multi-seed evaluation
+
+Run `python -m app.research_report --seeds 42 101 202 303 404` from backend
+with the pinned evaluation dependencies. Each seed generates new disjoint
+training, calibration and test cohorts, with the same fixed method/protocol.
+The report retains each run, pooled confusion counts and rates, and the
+mean, min, max and sample standard deviation across seeds. Undefined rates
+are null and excluded from descriptive statistics. These are descriptive
+synthetic-run statistics, not independent validation on operational security
+data, confidence intervals or evidence of real-world detection efficacy.

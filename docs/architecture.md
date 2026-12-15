@@ -147,3 +147,15 @@ persists local review alerts independent of analyst decisions; the dashboard
 polls the feed with memory-only credentials. Analyst-only actions retain
 server-side authorization and existing evidence and version checks.
 See [alerting contract](alerting.md).
+
+## Patches 13–15 deployment and research release
+
+Containerized API and worker share an internal PostgreSQL service; a
+one-shot migrator verifies checksummed transactional history before startup.
+Readiness checks ledger compatibility. HTTP body limits precede parsing
+and validation failures avoid echoing raw values. The separate offline
+multi-seed research runner generates reproducible descriptive comparisons.
+The final lifecycle test connects actual ingestion, scanning, alert
+acknowledgment and incident review using synthetic fixtures. See
+[deployment](deployment.md), [security review](security-review.md) and
+[research report](research-report.md).

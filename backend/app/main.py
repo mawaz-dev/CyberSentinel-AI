@@ -2,7 +2,11 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 import psycopg
 from fastapi import FastAPI, HTTPException, Query, Depends, Response
-from app import storage
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from app.request_limits import RequestLimits
+from app import storage, readiness
+from app.version import VERSION
 from app.incidents import router as incident_router
 from app.alerts import router as alert_router
 from app.auth import require_reader, require_writer
@@ -11,13 +15,21 @@ from app.threat_report import MAX_WINDOW_HOURS, ThreatReport, build_report
 from app.phishing import InvalidURL, URLAssessment, assess_url
 from app.ingestion import (InvalidRecord, MAX_RECORDS, MAX_RECORD_LENGTH, SourceFormat, normalize_record)
 
-app = FastAPI(title='CyberSentinel AI', version='0.6.0')
+app = FastAPI(title='CyberSentinel AI', version=VERSION)
 app.include_router(incident_router)
 app.include_router(alert_router)
+app.add_middleware(RequestLimits)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    # Do not echo raw invalid bodies, sensitive values or attacker-controlled field names.
+    return JSONResponse({"detail": "Request validation failed"}, status_code=422)
+
 
 class Health(BaseModel):
     status: str = 'ok'
-    version: str = '0.6.0'
+    version: str = VERSION
 
 class SecurityEvent(BaseModel):
     actor: str = Field(min_length=1, max_length=128)
@@ -31,6 +43,15 @@ def health():
 @app.post('/api/v1/events/validate')
 def validate_event(event: SecurityEvent):
     return {'valid': True, 'persisted': False, 'event': event.model_dump()}
+
+@app.get('/ready')
+def ready(response: Response):
+    response.headers['Cache-Control'] = 'no-store'
+    if not readiness.ready():
+        response.status_code = 503
+        return {'status': 'not_ready'}
+    return {'status': 'ready'}
+
 
 class StoredEvent(SecurityEvent):
     id: int

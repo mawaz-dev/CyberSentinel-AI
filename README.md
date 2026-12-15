@@ -1,6 +1,12 @@
 # CyberSentinel AI
 
-FYP-scale defensive security analytics platform. Patch 02 adds optional PostgreSQL event persistence to the typed API foundation. Patch 03 introduces scoped service bearer credentials. Patches 05–06 add statistical anomaly analysis and an offline synthetic ML benchmark. No production monitoring or deployed ML model is implemented.
+**v1.0.0 local research prototype** — FYP-scale defensive security analytics platform.
+Includes PostgreSQL event ingestion, scoped service identities, explainable login
+analytics, offline phishing URL triage, persistent incident review and in-app
+alerting, a local dashboard, container deployment and reproducible synthetic
+evaluation. See [release notes](docs/release-v1.md), [research report](docs/research-report.md)
+and [demonstration](docs/demo.md). No production monitoring, deployed ML model,
+external notification delivery or real-world effectiveness claim is made.
 
 ## Quick start
 Python 3.11+ recommended.
@@ -172,3 +178,10 @@ notifications from completed UTC buckets. Open the dashboard with reader
 or named analyst credentials to view outstanding alerts and incidents.
 Analysts can register incidents, acknowledge alerts and review lifecycle
 transitions. See [alerting setup, API and limitations](docs/alerting.md).
+
+## Container deployment (Patch 13)
+
+Use the dedicated loopback-only Docker Compose stack and checked migration
+runner described in [deployment and recovery](docs/deployment.md).
+The database is not exposed and the API and alert worker run as nonroot
+containers. Back up and test restoration before changing an existing database.

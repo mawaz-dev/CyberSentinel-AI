@@ -1,0 +1,394 @@
+{
+  "dataset": "synthetic-login-cohorts-v1",
+  "limitations": "Descriptive variability on separately generated synthetic cohorts; not confidence intervals, independent real-world validation or deployed model performance.",
+  "methods": {
+    "isolation_forest": {
+      "across_seeds": {
+        "f1": {
+          "max": 0.9370629370629371,
+          "mean": 0.8709051887410689,
+          "min": 0.7804878048780488,
+          "runs": 5,
+          "sample_stddev": 0.07071105599374973
+        },
+        "false_positive_rate": {
+          "max": 0.07211538461538461,
+          "mean": 0.04171698280222578,
+          "min": 0.02107728337236534,
+          "runs": 5,
+          "sample_stddev": 0.02393594679619326
+        },
+        "precision": {
+          "max": 0.881578947368421,
+          "mean": 0.7767870775084589,
+          "min": 0.64,
+          "runs": 5,
+          "sample_stddev": 0.10894469925314972
+        },
+        "recall": {
+          "max": 1.0,
+          "mean": 1.0,
+          "min": 1.0,
+          "runs": 5,
+          "sample_stddev": 0.0
+        }
+      },
+      "pooled": {
+        "f1": 0.8698224852071006,
+        "false_positive_rate": 0.04178537511870845,
+        "fn": 0,
+        "fp": 88,
+        "precision": 0.7696335078534031,
+        "recall": 1.0,
+        "tn": 2018,
+        "tp": 294
+      }
+    },
+    "statistical": {
+      "across_seeds": {
+        "f1": {
+          "max": 0.9924812030075187,
+          "mean": 0.9647970127415422,
+          "min": 0.9411764705882353,
+          "runs": 5,
+          "sample_stddev": 0.02079517123532739
+        },
+        "false_positive_rate": {
+          "max": 0.0023923444976076554,
+          "mean": 0.00047846889952153106,
+          "min": 0.0,
+          "runs": 5,
+          "sample_stddev": 0.0010698889844496602
+        },
+        "precision": {
+          "max": 1.0,
+          "mean": 0.9964912280701754,
+          "min": 0.9824561403508771,
+          "runs": 5,
+          "sample_stddev": 0.007845852552630865
+        },
+        "recall": {
+          "max": 0.9850746268656716,
+          "mean": 0.9354824137074821,
+          "min": 0.9032258064516129,
+          "runs": 5,
+          "sample_stddev": 0.03534320098080879
+        }
+      },
+      "pooled": {
+        "f1": 0.9649122807017544,
+        "false_positive_rate": 0.0004748338081671415,
+        "fn": 19,
+        "fp": 1,
+        "precision": 0.9963768115942029,
+        "recall": 0.935374149659864,
+        "tn": 2105,
+        "tp": 275
+      }
+    }
+  },
+  "runs": [
+    {
+      "calibration_actor_windows": 240,
+      "calibration_fpr": 0.04583333333333333,
+      "dataset": "synthetic-login-cohorts-v1",
+      "features": [
+        "log_login_count",
+        "failure_rate",
+        "standardized_excess_failures"
+      ],
+      "history_login_events": 3808,
+      "isolation_forest": {
+        "f1": 0.810126582278481,
+        "false_positive_rate": 0.07211538461538461,
+        "fn": 0,
+        "fp": 30,
+        "precision": 0.6808510638297872,
+        "recall": 1.0,
+        "tn": 386,
+        "tp": 64
+      },
+      "isolation_forest_threshold": -0.5687438314095411,
+      "limitations": "Synthetic failure-burst labels only; no real-world performance or production model claim.",
+      "scenarios": {
+        "benign_high_volume": {
+          "isolation_forest_alerts": 7,
+          "samples": 47,
+          "statistical_alerts": 0
+        },
+        "failure_burst": {
+          "isolation_forest_alerts": 64,
+          "samples": 64,
+          "statistical_alerts": 58
+        },
+        "routine": {
+          "isolation_forest_alerts": 23,
+          "samples": 369,
+          "statistical_alerts": 0
+        }
+      },
+      "seed": 42,
+      "statistical": {
+        "f1": 0.9508196721311475,
+        "false_positive_rate": 0.0,
+        "fn": 6,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.90625,
+        "tn": 416,
+        "tp": 58
+      },
+      "target_calibration_fpr": 0.05,
+      "test_actor_windows": 480,
+      "training_actor_windows": 480,
+      "versions": {
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      }
+    },
+    {
+      "calibration_actor_windows": 240,
+      "calibration_fpr": 0.04583333333333333,
+      "dataset": "synthetic-login-cohorts-v1",
+      "features": [
+        "log_login_count",
+        "failure_rate",
+        "standardized_excess_failures"
+      ],
+      "history_login_events": 3921,
+      "isolation_forest": {
+        "f1": 0.9370629370629371,
+        "false_positive_rate": 0.021791767554479417,
+        "fn": 0,
+        "fp": 9,
+        "precision": 0.881578947368421,
+        "recall": 1.0,
+        "tn": 404,
+        "tp": 67
+      },
+      "isolation_forest_threshold": -0.5999007483123928,
+      "limitations": "Synthetic failure-burst labels only; no real-world performance or production model claim.",
+      "scenarios": {
+        "benign_high_volume": {
+          "isolation_forest_alerts": 1,
+          "samples": 51,
+          "statistical_alerts": 0
+        },
+        "failure_burst": {
+          "isolation_forest_alerts": 67,
+          "samples": 67,
+          "statistical_alerts": 66
+        },
+        "routine": {
+          "isolation_forest_alerts": 8,
+          "samples": 362,
+          "statistical_alerts": 0
+        }
+      },
+      "seed": 101,
+      "statistical": {
+        "f1": 0.9924812030075187,
+        "false_positive_rate": 0.0,
+        "fn": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.9850746268656716,
+        "tn": 413,
+        "tp": 66
+      },
+      "target_calibration_fpr": 0.05,
+      "test_actor_windows": 480,
+      "training_actor_windows": 480,
+      "versions": {
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      }
+    },
+    {
+      "calibration_actor_windows": 240,
+      "calibration_fpr": 0.04583333333333333,
+      "dataset": "synthetic-login-cohorts-v1",
+      "features": [
+        "log_login_count",
+        "failure_rate",
+        "standardized_excess_failures"
+      ],
+      "history_login_events": 3820,
+      "isolation_forest": {
+        "f1": 0.9217391304347826,
+        "false_positive_rate": 0.02107728337236534,
+        "fn": 0,
+        "fp": 9,
+        "precision": 0.8548387096774194,
+        "recall": 1.0,
+        "tn": 418,
+        "tp": 53
+      },
+      "isolation_forest_threshold": -0.612564342148407,
+      "limitations": "Synthetic failure-burst labels only; no real-world performance or production model claim.",
+      "scenarios": {
+        "benign_high_volume": {
+          "isolation_forest_alerts": 1,
+          "samples": 62,
+          "statistical_alerts": 0
+        },
+        "failure_burst": {
+          "isolation_forest_alerts": 53,
+          "samples": 53,
+          "statistical_alerts": 49
+        },
+        "routine": {
+          "isolation_forest_alerts": 8,
+          "samples": 365,
+          "statistical_alerts": 0
+        }
+      },
+      "seed": 202,
+      "statistical": {
+        "f1": 0.9607843137254902,
+        "false_positive_rate": 0.0,
+        "fn": 4,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.9245283018867925,
+        "tn": 427,
+        "tp": 49
+      },
+      "target_calibration_fpr": 0.05,
+      "test_actor_windows": 480,
+      "training_actor_windows": 480,
+      "versions": {
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      }
+    },
+    {
+      "calibration_actor_windows": 240,
+      "calibration_fpr": 0.04583333333333333,
+      "dataset": "synthetic-login-cohorts-v1",
+      "features": [
+        "log_login_count",
+        "failure_rate",
+        "standardized_excess_failures"
+      ],
+      "history_login_events": 3833,
+      "isolation_forest": {
+        "f1": 0.9051094890510949,
+        "false_positive_rate": 0.03110047846889952,
+        "fn": 0,
+        "fp": 13,
+        "precision": 0.8266666666666667,
+        "recall": 1.0,
+        "tn": 405,
+        "tp": 62
+      },
+      "isolation_forest_threshold": -0.6119630205577055,
+      "limitations": "Synthetic failure-burst labels only; no real-world performance or production model claim.",
+      "scenarios": {
+        "benign_high_volume": {
+          "isolation_forest_alerts": 2,
+          "samples": 78,
+          "statistical_alerts": 0
+        },
+        "failure_burst": {
+          "isolation_forest_alerts": 62,
+          "samples": 62,
+          "statistical_alerts": 56
+        },
+        "routine": {
+          "isolation_forest_alerts": 11,
+          "samples": 340,
+          "statistical_alerts": 1
+        }
+      },
+      "seed": 303,
+      "statistical": {
+        "f1": 0.9411764705882353,
+        "false_positive_rate": 0.0023923444976076554,
+        "fn": 6,
+        "fp": 1,
+        "precision": 0.9824561403508771,
+        "recall": 0.9032258064516129,
+        "tn": 417,
+        "tp": 56
+      },
+      "target_calibration_fpr": 0.05,
+      "test_actor_windows": 480,
+      "training_actor_windows": 480,
+      "versions": {
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      }
+    },
+    {
+      "calibration_actor_windows": 240,
+      "calibration_fpr": 0.04583333333333333,
+      "dataset": "synthetic-login-cohorts-v1",
+      "features": [
+        "log_login_count",
+        "failure_rate",
+        "standardized_excess_failures"
+      ],
+      "history_login_events": 3932,
+      "isolation_forest": {
+        "f1": 0.7804878048780488,
+        "false_positive_rate": 0.0625,
+        "fn": 0,
+        "fp": 27,
+        "precision": 0.64,
+        "recall": 1.0,
+        "tn": 405,
+        "tp": 48
+      },
+      "isolation_forest_threshold": -0.5895180810470526,
+      "limitations": "Synthetic failure-burst labels only; no real-world performance or production model claim.",
+      "scenarios": {
+        "benign_high_volume": {
+          "isolation_forest_alerts": 5,
+          "samples": 59,
+          "statistical_alerts": 0
+        },
+        "failure_burst": {
+          "isolation_forest_alerts": 48,
+          "samples": 48,
+          "statistical_alerts": 46
+        },
+        "routine": {
+          "isolation_forest_alerts": 22,
+          "samples": 373,
+          "statistical_alerts": 0
+        }
+      },
+      "seed": 404,
+      "statistical": {
+        "f1": 0.9787234042553191,
+        "false_positive_rate": 0.0,
+        "fn": 2,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.9583333333333334,
+        "tn": 432,
+        "tp": 46
+      },
+      "target_calibration_fpr": 0.05,
+      "test_actor_windows": 480,
+      "training_actor_windows": 480,
+      "versions": {
+        "numpy": "2.3.5",
+        "scikit-learn": "1.8.0"
+      }
+    }
+  ],
+  "seeds": [
+    42,
+    101,
+    202,
+    303,
+    404
+  ],
+  "test_actor_windows": 2400,
+  "versions": {
+    "numpy": "2.3.5",
+    "scikit-learn": "1.8.0"
+  }
+}

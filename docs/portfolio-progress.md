@@ -13,6 +13,9 @@ Project 01/20: CyberSentinel-AI
 - Patch 10: bounded historical threat report with UTC hourly aggregates and action counts, explainable login-failure burst candidates with evidence IDs, reader access and transactional audit.
 - Patch 11: persistent evidence-backed incidents, named analyst scope, deduplicated registration, versioned review transitions and transactional audit history.
 - Patch 12: configurable closed-bucket alert worker, persistent deduplicated in-app alerts, analyst acknowledgment and dashboard incident controls with scoped polling.
-- Next: deployment/recovery hardening and independent research evaluation; external notification delivery remains optional future work.
+- Patch 13: container deployment, checksummed transactional migrations, readiness checks and documented recovery drill.
+- Patch 14: bounded request parsing, privacy-preserving validation responses, security boundary review and reproducible multi-seed offline evaluation.
+- Patch 15: v1.0.0 prototype, full synthetic lifecycle integration test, reproducible benchmark artifact, research report and demonstration guide.
+- Project 01/20: local research prototype implementation complete; external notification delivery, operational data validation and production certification are outside this release.
 
 A model is fitted only in the offline benchmark. No deployed model, real-world detection efficacy or production security capability is claimed.

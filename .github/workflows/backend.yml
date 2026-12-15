@@ -31,12 +31,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-evaluation.txt
-      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_security_events.sql
-      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/002_identity_audit.sql
-      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/003_login_analysis_index.sql
-      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/004_log_ingestion.sql
-      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/005_incidents.sql
-      - run: psql "$TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/006_alerts.sql
+      - run: DATABASE_URL="$TEST_DATABASE_URL" python -m app.migrate
+      - run: DATABASE_URL="$TEST_DATABASE_URL" python -m app.migrate
       - run: python -m pytest -q
       - uses: actions/setup-node@v4
         with:
@@ -44,3 +40,35 @@ jobs:
       - run: node --check app/dashboard/console.mjs
       - run: node --check app/dashboard/workflow.mjs
       - run: node --test tests/dashboard/*.test.mjs
+  deployment:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only-database-password
+      DATABASE_URL: postgresql://sentinel:ci-only-database-password@postgres:5432/sentinel
+      SENTINEL_READER_TOKEN: ci-only-reader-token-000000000000000000000
+      SENTINEL_WRITER_TOKEN: ci-only-writer-token-000000000000000000000
+      COMPOSE_PROJECT_NAME: sentinel_ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.deploy.yaml config --quiet
+      - run: docker compose -f compose.deploy.yaml up --build -d
+      - name: Verify deployment and persistence
+        run: |
+          set -eu
+          curl --retry 20 --retry-delay 3 --retry-all-errors --fail http://127.0.0.1:8000/ready
+          curl --fail -H "Authorization: Bearer $SENTINEL_WRITER_TOKEN" -H "Content-Type: application/json" \
+            -d '{"actor":"ci-synthetic","action":"login","outcome":"failure"}' http://127.0.0.1:8000/api/v1/events
+          docker compose -f compose.deploy.yaml restart api
+          curl --retry 20 --retry-delay 3 --retry-all-errors --fail http://127.0.0.1:8000/ready
+          curl --fail -H "Authorization: Bearer $SENTINEL_READER_TOKEN" http://127.0.0.1:8000/api/v1/events | grep -q ci-synthetic
+          test -n "$(docker compose -f compose.deploy.yaml ps --status running -q worker)"
+      - name: Restore drill in a disposable database
+        run: |
+          set -eu
+          docker compose -f compose.deploy.yaml exec -T postgres pg_dump -U sentinel -d sentinel -Fc > /tmp/sentinel-ci.backup
+          docker compose -f compose.deploy.yaml exec -T postgres createdb -U sentinel sentinel_restore_test
+          docker compose -f compose.deploy.yaml exec -T postgres pg_restore -U sentinel --exit-on-error -d sentinel_restore_test < /tmp/sentinel-ci.backup
+          test "$(docker compose -f compose.deploy.yaml exec -T postgres psql -U sentinel -d sentinel_restore_test -Atc "SELECT count(*) FROM security_events WHERE actor='ci-synthetic'")" = 1
+          test "$(docker compose -f compose.deploy.yaml exec -T postgres psql -U sentinel -d sentinel_restore_test -Atc 'SELECT count(*) FROM schema_migrations')" -ge 6
+      - if: always()
+        run: docker compose -f compose.deploy.yaml down -v
