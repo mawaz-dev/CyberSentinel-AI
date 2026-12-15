@@ -14,6 +14,7 @@ Project 01/20: CyberSentinel-AI
 - Patch 11: persistent evidence-backed incidents, named analyst scope, deduplicated registration, versioned review transitions and transactional audit history.
 - Patch 12: configurable closed-bucket alert worker, persistent deduplicated in-app alerts, analyst acknowledgment and dashboard incident controls with scoped polling.
 - Patch 13: container deployment, checksummed transactional migrations, readiness checks and documented recovery drill.
-- Next: security and evaluation hardening, release validation.
+- Patch 14: bounded request parsing, privacy-preserving validation responses, security boundary review and reproducible multi-seed offline evaluation.
+- Next: final research report and verified release.
 
 A model is fitted only in the offline benchmark. No deployed model, real-world detection efficacy or production security capability is claimed.

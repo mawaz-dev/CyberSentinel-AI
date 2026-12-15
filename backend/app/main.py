@@ -2,6 +2,9 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated
 import psycopg
 from fastapi import FastAPI, HTTPException, Query, Depends, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from app.request_limits import RequestLimits
 from app import storage, readiness
 from app.incidents import router as incident_router
 from app.alerts import router as alert_router
@@ -14,6 +17,14 @@ from app.ingestion import (InvalidRecord, MAX_RECORDS, MAX_RECORD_LENGTH, Source
 app = FastAPI(title='CyberSentinel AI', version='0.6.0')
 app.include_router(incident_router)
 app.include_router(alert_router)
+app.add_middleware(RequestLimits)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_request(request, exc):
+    # Do not echo raw invalid bodies, sensitive values or attacker-controlled field names.
+    return JSONResponse({"detail": "Request validation failed"}, status_code=422)
+
 
 class Health(BaseModel):
     status: str = 'ok'
