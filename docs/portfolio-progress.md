@@ -1,5 +1,5 @@
 # Portfolio progress
-Project 01/20: CyberSentinel-AI
+CyberSentinel-AI
 
 - Patch 01: API foundation (main).
 - Patch 02: PostgreSQL persistence, migration, local compose and tests (merged in PR #1).
@@ -16,6 +16,6 @@ Project 01/20: CyberSentinel-AI
 - Patch 13: container deployment, checksummed transactional migrations, readiness checks and documented recovery drill.
 - Patch 14: bounded request parsing, privacy-preserving validation responses, security boundary review and reproducible multi-seed offline evaluation.
 - Patch 15: v1.0.0 prototype, full synthetic lifecycle integration test, reproducible benchmark artifact, research report and demonstration guide.
-- Project 01/20: local research prototype implementation complete; external notification delivery, operational data validation and production certification are outside this release.
+- Local research prototype implementation complete; external notification delivery, operational data validation and production certification are outside this release.
 
 A model is fitted only in the offline benchmark. No deployed model, real-world detection efficacy or production security capability is claimed.
